@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MixLab Dijital Menü</title>
+<meta name="claude:search" content="Bir kafe için tablet ve telefonda kullanılan dijital menü. Ziyaretçi kategoriler arasında gezinir, ürün arar ve bir ürüne dokunarak lezzet açıklamasını, besin değerlerini ve alerjen bilgisini açar. Ürünler siyah fon önünde koyu mermer bir masa üzerinde gösterilir; krem sayfa zemini, kırmızı vurgu ve Montserrat yazı tipiyle hazırlanmış bir kafe menüsü.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: sıcak, iştah açıcı, sade — bir kafe tezgâhındaki tablet menü
+   IDEA: MixLab bardak etiketi — siyah daire, kırmızı çizgi, krem zemin
+   PICTURE: ürünler siyah kafe masası üzerinde, öne çıkan Fit & Kova Waffle
+   COLOUR/TYPE: krem #EDE5D3, siyah, MixLab kırmızısı #CF3A45, adaçayı #6F8F5E; Montserrat
+   LAYOUT: yapışkan başlık + kategori çipleri, ızgara kartlar, dokununca detay paneli */
+:root{color-scheme:light dark;--bg:light-dark(#EDE5D3,#0d0d0d);--bg2:light-dark(#F6F1E6,#171717);--ink:light-dark(#111,#EDE5D3);--mut:light-dark(#555,#a9a39a);--red:#CF3A45;--sage:#6F8F5E;--sagel:light-dark(#E3EBDA,#1f2a1a);--line:light-dark(#d6ccb6,#2a2a2a);--tile:light-dark(#EDE5D3,#262626);--card:#000}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html{scroll-padding-top:150px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Montserrat,system-ui,sans-serif;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding-top:env(safe-area-inset-top)}
+.bar{display:flex;align-items:center;gap:16px;padding:12px max(4vw,16px) 8px;max-width:1300px;margin:auto}
+.logo{display:flex;align-items:center;gap:10px;flex:none;text-decoration:none;color:var(--ink)}
+.logo img{height:58px;width:auto;display:block}
+.logo b{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.logo i{width:4px;height:26px;background:var(--red);display:block}
+.logo small{font-size:11px;letter-spacing:2.5px;font-weight:600;line-height:1.2;color:var(--mut)}
+.srch{margin-left:auto;position:relative;width:min(320px,45vw)}
+.srch input{width:100%;height:44px;border-radius:22px;border:1px solid var(--line);background:var(--bg2);color:var(--ink);font:500 16px Montserrat,sans-serif;padding:0 40px 0 42px}
+.srch svg{position:absolute;left:14px;top:12px;width:20px;height:20px;color:var(--mut)}
+.srch button{position:absolute;right:4px;top:4px;width:36px;height:36px;border:0;border-radius:50%;background:transparent;display:none}
+.srch.has button{display:block}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:4px max(4vw,16px) 12px;scrollbar-width:none;max-width:1300px;margin:auto}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--ink);background:transparent;font-weight:600;font-size:15px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg)}
+@media(max-width:600px){.logo img{height:46px}.srch{width:auto;flex:1}}
+</style>
+<header class="top">
+  <div class="bar">
+    <a class="logo" href="#" aria-label="MixLab Drinks & Coffee — başa dön" id="home"><img src="logo.webp" alt="MixLab Drinks &amp; Coffee" width="720" height="225"></a>
+    <label class="srch" id="srchBox">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="Menüde ara" autocomplete="off" aria-label="Menüde ara">
+      <button id="qx" type="button" aria-label="Aramayı temizle">✕</button>
+    </label>
+  </div>
+  <nav class="chips" id="chips" aria-label="Kategoriler"></nav>
+</header>
+
+<style>
+.wrap{max-width:1300px;margin:auto;padding:0 max(4vw,16px)}
+.herow{position:relative;margin:20px 0 8px}
+.hero{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding-bottom:6px}.hero::-webkit-scrollbar{display:none}
+.hero .feat{flex:0 0 calc((100% - 16px)/2);scroll-snap-align:start}
+.hnav{position:absolute;top:50%;transform:translateY(-50%);width:48px;height:48px;border-radius:50%;border:0;background:var(--ink);color:var(--bg);font-size:22px;z-index:2;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.hnav.l{left:-14px}.hnav.r{right:-14px}.hnav[hidden]{display:none}
+.feat{position:relative;border:0;padding:0;border-radius:22px;overflow:hidden;background:var(--bg2);color:var(--ink);box-shadow:0 10px 30px -18px rgba(60,40,20,.5);text-align:left;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);align-items:center;min-height:240px}
+.feat img{width:100%;height:100%;object-fit:cover;aspect-ratio:3/4}
+.feat div{padding:20px 22px}
+.feat em{font-style:normal;display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:5px 10px;border-radius:12px;margin-bottom:10px}
+.feat h2{margin:0 0 8px;font-size:clamp(24px,3vw,36px);line-height:1.05;font-weight:800}
+.feat p{margin:0 0 14px;color:var(--mut);font-size:15px}
+.feat span{font-weight:700;font-size:14px;border-bottom:2px solid var(--red)}
+.tagline{display:flex;flex-wrap:wrap;gap:8px 18px;margin:14px 0 4px;color:var(--mut);font-weight:600;font-size:14px}
+.tagline b{color:var(--sage)}
+@media(max-width:760px){.hero{gap:12px;margin-inline:calc(-1*max(4vw,16px));padding:0 max(4vw,16px) 6px;scroll-padding-inline:max(4vw,16px)}.hero .feat{flex:0 0 86%;scroll-snap-align:center;min-height:0}.hnav{display:none}}
+</style>
+<main class="wrap" id="main">
+  <div class="herow" id="herow"><button class="hnav l" id="hl" aria-label="Önceki" hidden>‹</button><section class="hero" id="hero" aria-label="İmza lezzetler"></section><button class="hnav r" id="hr" aria-label="Sonraki">›</button></div>
+  <p class="tagline"><span><b>●</b> Glutensiz</span><span><b>●</b> Vegan</span><span><b>●</b> Düşük kalorili</span><span><b>●</b> Çok lezzetli</span></p>
+
+<style>
+.cat{padding:22px 0 8px}
+.cat h2{display:flex;align-items:baseline;gap:12px;font-size:clamp(24px,3vw,32px);font-weight:800;margin:0 0 14px;line-height:1.1}
+.cat h2 small{font-size:14px;font-weight:600;color:var(--mut)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
+.card{border:0;padding:0;background:var(--bg2);border-radius:18px;overflow:hidden;text-align:left;color:var(--ink);box-shadow:0 8px 22px -16px rgba(60,40,20,.55);display:flex;flex-direction:column;transition:transform .15s}
+.card:active{transform:scale(.97)}
+.card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#0b0a0b}
+.card div{padding:12px 14px 14px}
+.card h3{margin:0;font-size:16px;font-weight:700;line-height:1.2}
+.card p{margin:4px 0 0;font-size:13px;color:var(--mut);line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.empty{padding:60px 0;text-align:center;color:var(--mut);font-weight:600}
+@media(max-width:420px){.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.card h3{font-size:15px}.card div{padding:10px 10px 12px}}
+@media(min-width:1000px){.grid{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}}
+footer{padding:36px 0 48px;text-align:center;color:var(--mut);font-size:13px}
+</style>
+  <div id="cats"></div>
+  <footer>Afiyet olsun · MixLab Drinks &amp; Coffee · Bolu</footer>
+</main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;padding:24px}
+.ov.on{display:flex;animation:fd .2s}
+@keyframes fd{from{opacity:0}}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.sheet{background:var(--bg2);color:var(--ink);border-radius:26px;width:min(980px,100%);max-height:calc(100dvh - 48px);display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);overflow:hidden;position:relative;animation:up .25s}
+.sheet .ph{background:#0b0a0b;position:relative}
+.sheet .ph img{width:100%;height:100%;max-height:calc(100dvh - 48px);object-fit:cover;display:block}
+.info{padding:28px 28px 24px;overflow-y:auto;max-height:calc(100dvh - 48px)}
+.info .k{color:var(--red);font-weight:700;font-size:13px}
+.info h2{font-size:clamp(28px,3.4vw,40px);line-height:1.05;margin:4px 0 12px;font-weight:800;text-wrap:balance}
+.info .d{margin:0 0 20px;font-size:16px;color:var(--mut)}
+.info h4{margin:18px 0 8px;font-size:14px;font-weight:700}
+.nut{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.nut div{background:var(--tile);border-radius:14px;padding:10px 12px}
+.nut b{display:block;font-size:clamp(17px,2.4vw,20px);font-weight:800;white-space:nowrap;line-height:1.2}
+.nut b small{font-size:.62em;font-weight:700;margin-left:2px}
+.nut span{font-size:13px;color:var(--mut)}
+.nut .kc{background:var(--red);color:#fff}.nut .kc span{color:inherit;opacity:.85}
+.oz{display:flex;flex-wrap:wrap;gap:8px;margin:-6px 0 6px}
+.oz:empty{display:none}
+.oz span{display:inline-flex;align-items:center;gap:6px;background:var(--tile);color:var(--ink);border-radius:16px;padding:6px 12px 6px 8px;font-size:14px;font-weight:700}
+.oz svg{width:18px;height:18px;color:var(--red)}
+.boy{display:inline-flex;background:var(--tile);border-radius:22px;padding:4px;margin-bottom:10px}
+.boy button{border:0;background:transparent;border-radius:18px;height:40px;padding:0 18px;font-weight:700;font-size:15px;color:var(--mut)}
+.boy button.on{background:var(--ink);color:var(--bg)}
+.soon{background:var(--tile);border-radius:14px;padding:14px 16px;font-size:14px;color:var(--mut)}
+.alg{display:flex;flex-wrap:wrap;gap:6px}
+.alg span{border:1.5px solid var(--red);color:var(--red);border-radius:14px;padding:4px 12px;font-size:13px;font-weight:600}
+.pn{display:flex;gap:10px;margin-top:24px}
+.pn button{flex:1;height:48px;border-radius:24px;border:1.5px solid var(--ink);background:transparent;font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
+.x{position:absolute;top:14px;right:14px;z-index:2;width:48px;height:48px;border-radius:50%;border:0;background:rgba(0,0,0,.7);color:#fff;font-size:22px}
+@media(max-width:700px){
+ .ov{padding:0;align-items:flex-end}
+ .sheet{grid-template-columns:minmax(0,1fr);border-radius:24px 24px 0 0;max-height:94dvh;overflow-y:auto;padding-bottom:env(safe-area-inset-bottom)}
+ .sheet .ph img{aspect-ratio:1;max-height:46dvh}
+ .info{max-height:none;overflow:visible;padding:20px 18px 24px}
+}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dn">
+  <div class="sheet" id="sheet">
+    <button class="x" id="dx" aria-label="Kapat">✕</button>
+    <div class="ph"><img id="di" alt=""></div>
+    <div class="info">
+      <div class="k" id="dk"></div>
+      <h2 id="dn"></h2>
+      <p class="d" id="dd"></p>
+      <div class="oz" id="doz"></div>
+      <h4>Besin değerleri <small id="dpor" style="font-weight:500;color:var(--mut)"></small></h4>
+      <div id="dnut"></div>
+      <div id="dalg"></div>
+      <div class="pn"><button id="pv"></button><button id="nx"></button></div>
+    </div>
+  </div>
+</div>
+
+<script>
+{
+/* ---- MENÜ VERİSİ ----
+   n: besin değerleri (porsiyon başına). Dosyan gelince doldurulacak:
+   n:{por:"1 porsiyon (350 ml)",kcal:220,pro:24,karb:18,seker:9,yag:5,lif:3}
+   a: alerjenler, ör. ["Süt","Soya","Gluten"] */
+const CATS=[
+ {id:"waffle-bowl",ad:"Waffle & Bowl",img:"waffle-ve-bowl",items:[
+  ["fit-waffle","Fit Waffle","Çıtır fit waffle; çilek, muz, çikolata sos ve beyaz sosla."],
+  ["kova-waffle","Kova Waffle","Kovada waffle parçaları; çilek, muz, çikolata, beyaz sos ve kurabiye kırıntısı."],
+  ["tost-waffle","Tost Waffle","İki çıtır waffle arasında eriyen kaşar ve hindi füme; cherry domates ve iki sosla."],
+  ["tuzlu-waffle","Tuzlu Waffle","Cherry domates, peynir ve özel soslarla tuzlu fit waffle."],
+  ["fit-bowl","Fit Bowl","Yulaf, chia, çilek ve çikolata katmanlarıyla doyurucu bir kase."]]},
+ {id:"protein-smoothies",ad:"Protein Smoothies",img:"protein-smoothies",items:[
+  ["banana-cream","Banana Cream","Muz ve kremamsı dokuyla yumuşacık bir protein smoothie."],
+  ["caramel-crunch","Caramel Crunch","Karamel aroması ve çıtır dokunuşuyla tatlı krizlerine birebir."],
+  ["choco-banana","Choco Banana","Çikolata ile muzun klasik buluşması."],
+  ["choco-chip","Choco Chip","Yoğun çikolata, damla çikolata parçalarıyla."],
+  ["cookies-ve-cream","Cookies & Cream","Kurabiye parçalı, kremamsı favori."],
+  ["raspberry-dream","Raspberry Dream","Ahududunun ferah ekşiliği, kremamsı protein tabanla."],
+  ["vanilla-dream","Vanilla Dream","Yumuşak ve zarif vanilya."]]},
+ {id:"puding",ad:"Puding",img:"puding",items:[
+  ["puding","Puding","Kremamsı protein puding; muz ve çilekle."],
+  ["magnolia","Magnolia","Çilek, krema ve bisküvi katmanlarıyla fit magnolia."]]},
+ {id:"mega-drinks",ad:"Mega Drinks",img:"mega-drinks",items:[
+  ["no-1","No.1","İmzalı mega içeceğimiz; altın renkli, ferah ve dengeli."],
+  ["fresh-mix","Fresh Mix","Turuncudan maviye katmanlı, buz gibi bir enerji bombası."],
+  ["fresh-mix-light","Fresh Mix Light","Fresh Mix'in daha hafif, ferah versiyonu."],
+  ["glow-mix","Glow Mix","Turuncu-kırmızı katmanlarıyla meyveli ve canlı."]]},
+ {id:"special-drinks",ad:"Special Drinks",img:"special-drinks",items:[
+  ["elektro-7","Elektro.7","Orman meyvelerinin canlı pembesi; buz gibi ve enerjik."],
+  ["cool-lime","Cool Lime","Misket limonu ve nane ferahlığı."],
+  ["citrus-fresh","Citrus Fresh","Limonun ferahlatan ekşiliği, bol buzla."],
+  ["forest-berry","Forest Berry","Orman meyveli, soğuk ve ferahlatıcı."],
+  ["forest-berry-s","Forest Berry Sıcak","Orman meyvelerinin sıcak hâli; içinizi ısıtır."]]},
+ {id:"kahve-cikolata",ad:"Kahve & Çikolata",img:"kahve-ve-cikolata",items:[
+  ["turk-kahvesi","Türk Kahvesi","Bol köpüklü, geleneksel Türk kahvesi."],
+  ["pro-mocha","Pro-Mocha","Proteinli sıcak mocha; kahve ve çikolatanın güçlü uyumu."],
+  ["latta-machiato","Latte Macchiato","Sütlü, yumuşak içimli katmanlı kahve."],
+  ["mocha-frappe","Mocha Frappe","Buz gibi kahve, çikolata sosla."],
+  ["hot-chocolate","Hot Chocolate","Kremamsı, yoğun sıcak çikolata."]]},
+ {id:"ice-tea",ad:"Ice Tea",img:"ice-tea",items:[
+  ["seftalili-cay","Şeftalili Çay","Şeftali aromalı, buz gibi çay."],
+  ["ahududulu-cay","Ahududulu Çay","Ahududu aromalı, buz gibi çay."],
+  ["limonlu-cay","Limonlu Çay","Limon aromalı, buz gibi çay."],
+  ["mango-ve-dragon-fruit-cay","Mango & Ejder Meyveli Çay","Tropikal mango ve ejder meyvesi, buz gibi."],
+  ["klasik-cay","Klasik Çay","Sade ve ferah klasik soğuk çay."]]},
+ {id:"hot-tea",ad:"Hot Tea",img:"hot-tea",items:[
+  ["seftalili-cay","Şeftalili Çay","Şeftali aromalı sıcak çay."],
+  ["ahududulu-cay","Ahududulu Çay","Ahududu aromalı sıcak çay."],
+  ["limonlu-cay","Limonlu Çay","Limon aromalı sıcak çay."],
+  ["mango-ve-ejder-meyveli-cay","Mango & Ejder Meyveli Çay","Tropikal mango ve ejder meyvesi, sıcacık."],
+  ["klasik-cay","Klasik Çay","Sade, sıcak klasik çay."]]},
+ {id:"muffinler",ad:"Muffinler",img:"muffinler",items:[
+  ["tatli-muffin","Tatlı Muffin","Damla çikolatalı, yumuşacık fit muffin."],
+  ["tuzlu-muffin","Tuzlu Muffin","Peynirli ve yeşillikli tuzlu fit muffin."]]}
+];
+/* besin değerleri: anahtar = "kategoriId/ürünId" */
+const NUT={
+ "protein-smoothies/cookies-ve-cream":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":249,"pro":20.5,"karb":22.5,"yag":7.3,"lif":5.8},{"ad":"710 ml","kcal":318,"pro":28.8,"karb":26.7,"yag":9.1,"lif":6.2}]},
+ "protein-smoothies/choco-chip":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":156,"pro":18.7,"karb":9.9,"yag":3.6,"lif":5},{"ad":"710 ml","kcal":281,"pro":27.4,"karb":25.7,"lif":5.9}]},
+ "protein-smoothies/choco-banana":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":163,"pro":18.7,"karb":11.6,"yag":3.6,"lif":5},{"ad":"710 ml","kcal":220,"pro":26.3,"karb":17,"yag":4.1,"lif":5.2}]},
+ "protein-smoothies/raspberry-dream":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":177,"pro":21.5,"karb":13.7,"yag":3.7,"lif":3.1},{"ad":"710 ml","kcal":226,"pro":27,"karb":17.5,"yag":4.9,"lif":5.4}]},
+ "protein-smoothies/banana-cream":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":182,"pro":19.3,"karb":12.1,"yag":5,"lif":5.2},{"ad":"710 ml","kcal":251,"pro":27.7,"karb":16.3,"yag":6.9,"lif":5.5}]},
+ "protein-smoothies/vanilla-dream":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":182,"pro":19.3,"karb":12.1,"yag":5,"lif":5.2},{"ad":"710 ml","kcal":251,"pro":27.7,"karb":16.3,"yag":6.9,"lif":5.5}]},
+ "protein-smoothies/caramel-crunch":{"ozellik":["Vegan","Glutensiz"],"boy":[{"ad":"710 ml","kcal":311,"pro":28,"karb":24.5,"lif":6}]},
+ "mega-drinks/no-1":{"ozellik":["Vegan","Vejetaryen","Glutensiz","L-Arjinin","L-Sitrülin","C Vitamini"],"boy":[{"ad":"473 ml","kcal":41,"pro":0.1,"karb":9.9,"yag":0,"lif":0},{"ad":"710 ml","kcal":50,"pro":0.1,"karb":10.3,"yag":0,"lif":0}]},
+ "mega-drinks/fresh-mix":{"ozellik":["Vegan","Vejetaryen","Glutensiz","Aloe Vera","C Vitamini","Yeşil Çay"],"boy":[{"ad":"473 ml","kcal":54,"pro":0.1,"karb":11.4,"yag":0,"lif":0},{"ad":"710 ml","kcal":56,"pro":0.1,"karb":11.8,"yag":0,"lif":0}]},
+ "mega-drinks/fresh-mix-light":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":16,"pro":0.1,"karb":1.9,"yag":0,"lif":0},{"ad":"710 ml","kcal":18,"pro":0.3,"karb":2.3,"yag":0,"lif":0}]},
+ "mega-drinks/glow-mix":{"ozellik":["Vegan","Vejetaryen","Glutensiz","Kolajen","C Vitamini","Yeşil Çay"],"boy":[{"ad":"473 ml","kcal":41,"pro":0.1,"karb":10.1,"yag":0,"lif":0},{"ad":"710 ml","kcal":49,"pro":0.1,"karb":10.5,"yag":0,"lif":0}]},
+ "special-drinks/cool-lime":{"ozellik":["Vegan","Vejetaryen","Glutensiz","C Vitamini","Biyotin"],"boy":[{"ad":"473 ml","kcal":6,"pro":0.1,"karb":1.2,"yag":0,"lif":0},{"ad":"710 ml","kcal":8,"pro":0.1,"karb":1.9,"yag":0,"lif":0}]},
+ "special-drinks/citrus-fresh":{"ozellik":["Vegan","Vejetaryen","Glutensiz","C Vitamini","Biyotin"],"boy":[{"ad":"473 ml","kcal":10,"pro":0,"karb":0.4,"yag":0,"lif":0}]},
+ "special-drinks/forest-berry":{"ozellik":["Vegan","Vejetaryen","Glutensiz","Selenyum","Çinko"],"boy":[{"ad":"473 ml","kcal":0,"pro":0,"karb":0,"yag":0,"lif":0}]},
+ "kahve-cikolata/pro-mocha":{"ozellik":["Vejetaryen","Glutensiz"],"boy":[{"ad":"300 ml","kcal":114,"pro":15.3,"karb":10.8,"yag":0.9,"lif":0.4},{"ad":"473 ml","kcal":171,"pro":22.9,"karb":16.2,"yag":1.4,"lif":0.7}]},
+ "kahve-cikolata/mocha-frappe":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"300 ml","kcal":114,"pro":15.3,"karb":10.8,"yag":0.9,"lif":0.4},{"ad":"473 ml","kcal":174,"pro":23,"karb":16.5,"yag":1.4,"lif":1}]},
+ "kahve-cikolata/latta-machiato":{"ozellik":["Vegan","Glutensiz"],"boy":[{"ad":"710 ml","kcal":176,"pro":24.6,"karb":15.9,"yag":1.6,"lif":0.8}]},
+ "waffle-bowl/kova-waffle":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"Orta boy","kcal":475,"pro":27.2,"karb":66.5,"yag":17.4,"lif":9.9}]},
+ "waffle-bowl/fit-bowl":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"Orta boy","kcal":528,"pro":29.7,"karb":68,"yag":13.1,"lif":16.8}]},
+ "muffinler/tuzlu-muffin":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"1 adet","kcal":124,"pro":12,"karb":7.6,"yag":5,"lif":1.3},{"ad":"2 adet","kcal":248,"pro":24,"karb":15.2,"yag":10,"lif":2.6}]},
+ "ice-tea/seftalili-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":6,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "hot-tea/seftalili-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"400 ml","kcal":5,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "ice-tea/ahududulu-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":6,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "hot-tea/ahududulu-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"400 ml","kcal":5,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "ice-tea/limonlu-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":6,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "hot-tea/limonlu-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"400 ml","kcal":5,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "ice-tea/klasik-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":6,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "hot-tea/klasik-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"400 ml","kcal":5,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "ice-tea/mango-ve-dragon-fruit-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":6,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "hot-tea/mango-ve-ejder-meyveli-cay":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"400 ml","kcal":5,"pro":0.1,"karb":1,"yag":0,"lif":0}]},
+ "waffle-bowl/fit-waffle":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"Orta boy","kcal":395,"pro":20.7,"karb":54.9,"yag":15.2,"lif":7.8}]},
+ "waffle-bowl/tuzlu-waffle":{"boy":[{"kcal":152,"pro":13,"karb":10,"yag":7,"lif":2}]},
+ "waffle-bowl/tost-waffle":{"boy":[{"kcal":246,"pro":21.5,"karb":11.1,"yag":13.3,"lif":1.7}]},
+ "puding/puding":{"boy":[{"kcal":149,"pro":12,"karb":16,"yag":3.5,"lif":4}],"ozellik":["25 Vitamin & Mineral"]},
+ "puding/magnolia":{"boy":[{"kcal":149,"pro":12,"karb":16,"yag":3.5,"lif":4}]},
+ "special-drinks/elektro-7":{"boy":[{"kcal":45,"karb":10}],"ozellik":["Elektrolit","Açai Aromalı"]},
+ "kahve-cikolata/hot-chocolate":{"boy":[{"kcal":171,"pro":22.9}]},
+ "muffinler/tatli-muffin":{"boy":[{"ad":"2 adet","kcal":226,"pro":20.6,"karb":17.6,"lif":3}]},
+ "special-drinks/forest-berry-s":{"ozellik":["Vegan","Vejetaryen","Glutensiz","Selenyum","Çinko"],"boy":[{"kcal":0,"pro":0,"karb":0,"yag":0,"lif":0}]},
+ "kahve-cikolata/turk-kahvesi":{"ozellik":["Kafein içerir"],"boy":[{"ad":"Sade","pro":0.3,"karb":0.7,"yag":0.1,"seker":0}]}
+};
+const ALG={};
+
+const P=[];CATS.forEach(c=>c.items.forEach(([id,ad,d])=>P.push({key:c.id+"/"+id,c,ad,d,img:"img/"+c.img+"--"+id+".webp"})));
+const FEAT=["waffle-bowl/fit-waffle","waffle-bowl/kova-waffle","waffle-bowl/tost-waffle","waffle-bowl/tuzlu-waffle","waffle-bowl/fit-bowl"];
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ı/g,"i");
+
+$("chips").innerHTML='<button class="chip on" data-c="">Tümü</button>'+CATS.map(c=>`<button class="chip" data-c="${c.id}">${esc(c.ad)}</button>`).join("");
+$("hero").innerHTML=FEAT.map(k=>{const p=P.find(x=>x.key===k);return`<button class="feat" data-k="${p.key}"><img src="${p.img}" alt="${esc(p.ad)}"><div><em>İmza lezzet</em><h2>${esc(p.ad)}</h2><p>${esc(p.d)}</p><span>Detayları gör</span></div></button>`}).join("");
+
+{const h=$("hero");const st=()=>{$("hl").hidden=h.scrollLeft<8;$("hr").hidden=h.scrollLeft+h.clientWidth>=h.scrollWidth-8};
+h.addEventListener("scroll",st,{passive:true});addEventListener("resize",st);setTimeout(st,50);
+const go=d=>h.scrollBy({left:d*(h.querySelector(".feat").offsetWidth+16),behavior:"smooth"});
+$("hl").addEventListener("click",()=>go(-1));$("hr").addEventListener("click",()=>go(1));}
+let list=P;
+function render(q){
+  const nq=norm(q||"");
+  const sel=document.querySelector(".chip.on")?.dataset.c||"";
+  $("herow").style.display=nq||sel?"none":"";
+  document.querySelector(".tagline").style.display=nq||sel?"none":"";
+  let html="";list=[];
+  CATS.forEach(c=>{
+    if(sel&&c.id!==sel)return;
+    const its=P.filter(p=>p.c===c&&(!nq||norm(p.ad+" "+p.d+" "+c.ad).includes(nq)));
+    if(!its.length)return;
+    list.push(...its);
+    html+=`<section class="cat" id="c-${c.id}"><h2>${esc(c.ad)}<small>${its.length} ürün</small></h2><div class="grid">${its.map(p=>`<button class="card" data-k="${p.key}"><img src="${p.img}" alt="" loading="lazy"><div><h3>${esc(p.ad)}</h3><p>${esc(p.d)}</p></div></button>`).join("")}</div></section>`;
+  });
+  $("cats").innerHTML=html||`<p class="empty">“${esc(q)}” için ürün bulunamadı.</p>`;
+}
+render("");
+
+$("chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  document.querySelectorAll(".chip").forEach(x=>x.classList.toggle("on",x===b));
+  $("q").value="";$("srchBox").classList.remove("has");
+  render("");b.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
+  window.scrollTo({top:0,behavior:"smooth"});
+});
+$("q").addEventListener("input",e=>{
+  const v=e.target.value;$("srchBox").classList.toggle("has",!!v);
+  if(v)document.querySelectorAll(".chip").forEach((x,i)=>x.classList.toggle("on",i===0));
+  render(v);
+});
+$("qx").addEventListener("click",()=>{$("q").value="";$("srchBox").classList.remove("has");render("");$("q").focus()});
+$("home").addEventListener("click",e=>{e.preventDefault();reset()});
+
+let cur=-1,seq=P;
+const NL=[["kcal","Kalori","kcal"],["pro","Protein","g"],["karb","Karbonhidrat","g"],["seker","Şeker","g"],["yag","Yağ","g"],["lif","Lif","g"]];
+let boyI=0;
+const fmt=v=>typeof v==="number"?v.toLocaleString("tr-TR",{maximumFractionDigits:1}):v;
+function drawNut(p){
+  const n=NUT[p.key];
+  $("doz").innerHTML=n&&n.ozellik&&n.ozellik.length?n.ozellik.map(x=>`<span>${OZI[x]||OZI._}${esc(x)}</span>`).join(""):"";
+  const boy=n&&n.boy&&n.boy.length?n.boy:null;
+  if(!boy){$("dpor").textContent="";$("dnut").innerHTML=`<div class="soon">Besin değerleri çok yakında burada olacak.</div>`;return}
+  if(boyI<0){let mx=-1;boy.forEach((x,i)=>{const v=parseFloat(String(x.ad||"").replace(",","."))||0;if(v>=mx){mx=v;boyI=i}})}
+  boyI=Math.min(boyI,boy.length-1);
+  const b=boy[boyI];
+  $("dpor").textContent=boy.length>1?"":(b.ad?"· "+b.ad:"");
+  const tog=boy.length>1?`<div class="boy" role="group" aria-label="Boyut">${boy.map((x,i)=>`<button type="button" data-b="${i}" class="${i===boyI?"on":""}" aria-pressed="${i===boyI}">${esc(x.ad)}</button>`).join("")}</div>`:"";
+  $("dnut").innerHTML=tog+`<div class="nut">${NL.filter(([k])=>b[k]!=null).map(([k,l,u])=>`<div class="${k==="kcal"?"kc":""}"><b>${esc(fmt(b[k]))}<small>${u}</small></b><span>${l}</span></div>`).join("")}</div>`;
+}
+const OZI={_:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-10" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ "Vegan":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+ "Vejetaryen":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 11C12 6 8 4 4 4c0 5 3 8 8 7zM12 14c0-5 4-7 8-7 0 5-3 8-8 7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ "Glutensiz":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V6M12 9c-2-1-3-3-3-5 2 0 3 2 3 5zm0 0c2-1 3-3 3-5-2 0-3 2-3 5zM12 14c-2-1-3-3-3-5 2 0 3 2 3 5zm0 0c2-1 3-3 3-5-2 0-3 2-3 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+$("dnut").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;boyI=+b.dataset.b;drawNut(seq[cur])});
+function show(i){
+  cur=(i+seq.length)%seq.length;const p=seq[cur];
+  $("di").src=p.img;$("di").alt=p.ad;$("dk").textContent=p.c.ad;$("dn").textContent=p.ad;$("dd").textContent=p.d;
+  boyI=-1;drawNut(p);
+  const a=ALG[p.key];
+  $("dalg").innerHTML=a&&a.length?`<h4>Alerjen bilgisi</h4><div class="alg">${a.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
+  $("pv").textContent="‹ "+seq[(cur-1+seq.length)%seq.length].ad;
+  $("nx").textContent=seq[(cur+1)%seq.length].ad+" ›";
+  $("sheet").scrollTop=0;document.querySelector(".info").scrollTop=0;
+}
+function open(k){seq=list.some(p=>p.key===k)?list:P;show(seq.findIndex(p=>p.key===k));$("ov").classList.add("on");document.body.style.overflow="hidden";$("dx").focus({preventScroll:true})}
+function close(){$("ov").classList.remove("on");document.body.style.overflow=""}
+document.addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(b)open(b.dataset.k)});
+$("dx").addEventListener("click",close);
+$("ov").addEventListener("click",e=>{if(e.target===$("ov"))close()});
+$("pv").addEventListener("click",()=>show(cur-1));
+$("nx").addEventListener("click",()=>show(cur+1));
+document.addEventListener("keydown",e=>{if(!$("ov").classList.contains("on"))return;if(e.key==="Escape")close();if(e.key==="ArrowLeft")show(cur-1);if(e.key==="ArrowRight")show(cur+1)});
+let sx=null,sy=0;
+$("sheet").addEventListener("touchstart",e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
+$("sheet").addEventListener("touchend",e=>{if(sx==null)return;const dx=e.changedTouches[0].clientX-sx,dy=e.changedTouches[0].clientY-sy;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5)show(cur+(dx<0?1:-1));sx=null},{passive:true});
+
+/* Tablet modu: 90 sn dokunulmazsa menü başa döner */
+function reset(){close();$("q").value="";$("srchBox").classList.remove("has");document.querySelectorAll(".chip").forEach((x,i)=>x.classList.toggle("on",i===0));render("");window.scrollTo({top:0});$("chips").scrollTo({left:0})}
+let idle;const poke=()=>{clearTimeout(idle);idle=setTimeout(reset,90000)};
+["pointerdown","keydown","scroll","touchstart"].forEach(t=>addEventListener(t,poke,{passive:true}));poke();
+}
+</script>
+</body>
+</html>
