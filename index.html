@@ -270,13 +270,13 @@ $("hero").innerHTML=FEAT.map(k=>{const p=P.find(x=>x.key===k);return`<button cla
 h.addEventListener("scroll",st,{passive:true});addEventListener("resize",st);setTimeout(st,50);
 const go=d=>h.scrollBy({left:d*(h.querySelector(".feat").offsetWidth+16),behavior:"smooth"});
 $("hl").addEventListener("click",()=>{hold();go(-1)});$("hr").addEventListener("click",()=>{hold();go(1)});
-/* otomatik kaydırma: 5 sn'de bir, sona gelince geri döner */
+/* otomatik kaydırma: 3 sn'de bir, sona gelince geri döner */
 let dir=1,until=0;const hold=()=>{until=Date.now()+8000};
 ["pointerdown","touchstart","wheel"].forEach(t=>h.addEventListener(t,hold,{passive:true}));
 const calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
 setInterval(()=>{if(calm||document.hidden||Date.now()<until||$("ov").classList.contains("on")||$("herow").style.display==="none")return;
  const end=h.scrollLeft+h.clientWidth>=h.scrollWidth-8,start=h.scrollLeft<8;
- if(end)dir=-1;else if(start)dir=1;go(dir)},5000);}
+ if(end)dir=-1;else if(start)dir=1;go(dir)},3000);}
 let list=P;
 function render(q){
   const nq=norm(q||"");
