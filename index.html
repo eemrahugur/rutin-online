@@ -92,6 +92,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card h3{margin:0;font-size:16px;font-weight:700;line-height:1.2}
 .card .pr{display:block;margin-top:8px;font-size:15px;font-weight:800;color:var(--red);white-space:nowrap;line-height:1.35}
 .card .pr span{display:block}
+.card .pr s,.dpr s{color:var(--mut);font-weight:600;font-size:.82em;margin-right:4px}
+.duo{position:relative;display:grid;grid-template-columns:1fr 1fr;aspect-ratio:3/4;background:#0b0a0b}
+.card .duo img{width:100%;height:100%;aspect-ratio:auto;object-fit:cover}
+.duo::after{content:"+";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:34px;height:34px;border-radius:50%;background:var(--red);color:#fff;font-weight:800;font-size:22px;display:grid;place-items:center;line-height:1}
+.sheet .ph.duo2{display:grid;grid-template-columns:1fr 1fr}
+.sheet .ph.duo2 img{min-width:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts button{min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--line);background:var(--tile);color:var(--ink);font-weight:600;font-size:14px}
+.opts button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .dpr{margin:6px 0 0;font-size:22px;font-weight:800;color:var(--red)}
 .cl .lp{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-top:2px}
 .ctot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:18px;margin:0 0 16px;padding:0 4px}
@@ -147,14 +156,14 @@ footer{padding:36px 0 48px;text-align:center;color:var(--mut);font-size:13px}
 <div class="ov" id="ov" role="dialog" aria-modal="true" aria-labelledby="dn">
   <div class="sheet" id="sheet">
     <button class="x" id="dx" aria-label="Kapat">✕</button>
-    <div class="ph"><img id="di" alt=""></div>
+    <div class="ph" id="dph"><img id="di" alt=""><img id="di2" alt="" hidden></div>
     <div class="info">
       <div class="k" id="dk"></div>
       <h2 id="dn"></h2>
       <div class="dpr" id="dpr"></div>
       <p class="d" id="dd"></p>
       <div class="oz" id="doz"></div>
-      <h4>Besin değerleri <small id="dpor" style="font-weight:500;color:var(--mut)"></small></h4>
+      <h4 id="dnh">Besin değerleri <small id="dpor" style="font-weight:500;color:var(--mut)"></small></h4>
       <div id="dnut"></div>
       <div id="dalg"></div>
       <div id="dadd"></div>
@@ -221,6 +230,19 @@ body.order footer{padding-bottom:110px}
    n:{por:"1 porsiyon (350 ml)",kcal:220,pro:24,karb:18,seker:9,yag:5,lif:3}
    a: alerjenler, ör. ["Süt","Soya","Gluten"] */
 const CATS=[
+ {id:"avantajli",ad:"Avantajlı Menüler",combo:true,items:[
+  ["protein-bowl-mega","Protein Bowl + Mega Drink",["waffle-bowl/fit-bowl","@mega-drinks"],680,650],
+  ["kova-waffle-mega","Kova Waffle + Mega Drink",["waffle-bowl/kova-waffle","@mega-drinks"],680,650],
+  ["fit-waffle-mega","Fit Waffle + Mega Drink",["waffle-bowl/fit-waffle","@mega-drinks"],630,600],
+  ["smoothie-mega","Protein Smoothie + Mega Drink",["@protein-smoothies","@mega-drinks"],600,570],
+  ["tost-waffle-mega","Tost Waffle + Mega Drink",["waffle-bowl/tost-waffle","@mega-drinks"],650,620],
+  ["tuzlu-waffle-mega","Tuzlu Waffle + Mega Drink",["waffle-bowl/tuzlu-waffle","@mega-drinks"],630,600],
+  ["tuzlu-muffin-mega","Tuzlu Muffin + Mega Drink",["muffinler/tuzlu-muffin","@mega-drinks"],550,520],
+  ["tost-waffle-hot","Tost Waffle + Hot Tea",["waffle-bowl/tost-waffle","@hot-tea"],500,470],
+  ["tuzlu-waffle-hot","Tuzlu Waffle + Hot Tea",["waffle-bowl/tuzlu-waffle","@hot-tea"],480,450],
+  ["tuzlu-muffin-hot","Tuzlu Muffin + Hot Tea",["muffinler/tuzlu-muffin","@hot-tea"],400,370],
+  ["puding-hot","Puding + Hot Tea",["puding/puding","@hot-tea"],400,370],
+  ["puding-ice","Puding + Ice Tea",["puding/puding","@ice-tea"],400,370]]},
  {id:"waffle-bowl",ad:"Waffle & Bowl",img:"waffle-ve-bowl",items:[
   ["fit-waffle","Fit Waffle","Çıtır fit waffle; çilek, muz, çikolata sos ve beyaz sosla."],
   ["kova-waffle","Kova Waffle","Kovada waffle parçaları; çilek, muz, çikolata, beyaz sos ve kurabiye kırıntısı."],
@@ -327,7 +349,18 @@ const ALG={};
 /* Sipariş modu yalnızca web sitesinden gelen bağlantıda (?siparis) açılır; tablet menüsünde görünmez */
 const ORDER=/[?&]siparis(=|&|$)/.test(location.search)||location.hash==="#siparis";
 const WA="905342001001";
-const P=[];CATS.forEach(c=>c.items.forEach(([id,ad,d])=>P.push({key:c.id+"/"+id,c,ad,d,img:"img/"+c.img+"--"+id+".webp"})));
+const P=[];CATS.forEach(c=>{if(!c.combo)c.items.forEach(([id,ad,d])=>P.push({key:c.id+"/"+id,c,ad,d,img:"img/"+c.img+"--"+id+".webp"}))});
+/* Avantajlı menüler: sabit ürün ya da "@kategori" (müşteri çeşidi seçer) */
+const REP={"mega-drinks":"mega-drinks/no-1","hot-tea":"hot-tea/klasik-cay","ice-tea":"ice-tea/klasik-cay","protein-smoothies":"protein-smoothies/choco-banana"};
+const PNAME={"mega-drinks":"Mega Drink (710 ml)","hot-tea":"Hot Tea","ice-tea":"Ice Tea","protein-smoothies":"Protein Smoothie (710 ml)"};
+const byKey=k=>P.find(q=>q.key===k);
+CATS.forEach(c=>{if(c.combo)c.items.forEach(([id,ad,parts,eski,fiyat])=>{
+  const imgs=parts.map(x=>byKey(x[0]==="@"?REP[x.slice(1)]:x).img);
+  const d=parts.map(x=>x[0]==="@"?"dilediğin "+PNAME[x.slice(1)]:byKey(x).ad+(x==="muffinler/tuzlu-muffin"?" (2'li)":"")).join(" + ")+".";
+  const d2=d.charAt(0).toLocaleUpperCase("tr")+d.slice(1);
+  const key=c.id+"/"+id;PR[key]=fiyat;
+  P.push({key,c,ad,d:d2,img:imgs[0],imgs,parts,eski});
+})});
 const FEAT=["waffle-bowl/fit-waffle","waffle-bowl/kova-waffle","waffle-bowl/tost-waffle","waffle-bowl/tuzlu-waffle","waffle-bowl/fit-bowl"];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const $=id=>document.getElementById(id);
@@ -359,7 +392,7 @@ function render(q){
     const its=P.filter(p=>p.c===c&&(!nq||norm(p.ad+" "+p.d+" "+c.ad).includes(nq)));
     if(!its.length)return;
     list.push(...its);
-    html+=`<section class="cat" id="c-${c.id}"><h2>${esc(c.ad)}<small>${its.length} ürün</small></h2><div class="grid">${its.map(p=>{const card=`<button class="card" data-k="${p.key}"><img src="${p.img}" alt="" loading="lazy"><div><h3>${esc(p.ad)}</h3><p>${esc(p.d)}</p>${PR[p.key]!=null?`<b class="pr">${esc(cardPrice(p.key))}</b>`:""}</div></button>`;return ORDER?`<div class="cw">${card}<button class="add" data-add="${p.key}" aria-label="${esc(p.ad)} sepete ekle">+</button></div>`:card}).join("")}</div></section>`;
+    html+=`<section class="cat" id="c-${c.id}"><h2>${esc(c.ad)}<small>${its.length} ürün</small></h2><div class="grid">${its.map(p=>{const pic=p.imgs?`<span class="duo"><img src="${p.imgs[0]}" alt="" loading="lazy"><img src="${p.imgs[1]}" alt="" loading="lazy"></span>`:`<img src="${p.img}" alt="" loading="lazy">`;const card=`<button class="card" data-k="${p.key}">${pic}<div><h3>${esc(p.ad)}</h3><p>${esc(p.d)}</p>${PR[p.key]!=null?`<b class="pr">${p.eski?`<s>${esc(TL(p.eski))}</s> `:""}${esc(cardPrice(p.key))}</b>`:""}</div></button>`;return ORDER?`<div class="cw">${card}<button class="add" data-add="${p.key}" aria-label="${esc(p.ad)} sepete ekle">+</button></div>`:card}).join("")}</div></section>`;
   });
   $("cats").innerHTML=html||`<p class="empty">“${esc(q)}” için ürün bulunamadı.</p>`;
 }
@@ -402,12 +435,21 @@ const OZI={_:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5 9-1
  "Vegan":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19C5 10 11 5 20 4c0 9-5 15-14 15zM5 19l8-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
  "Vejetaryen":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V11M12 11C12 6 8 4 4 4c0 5 3 8 8 7zM12 14c0-5 4-7 8-7 0 5-3 8-8 7z" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
  "Glutensiz":'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21V6M12 9c-2-1-3-3-3-5 2 0 3 2 3 5zm0 0c2-1 3-3 3-5-2 0-3 2-3 5zM12 14c-2-1-3-3-3-5 2 0 3 2 3 5zm0 0c2-1 3-3 3-5-2 0-3 2-3 5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M4 4l16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>'};
+let csel=[];
+const optsOf=x=>P.filter(q=>q.c.id===x.slice(1));
+function drawOpts(p){
+  $("dnut").innerHTML=p.parts.map((x,i)=>x[0]!=="@"?"":`<h4>${esc(PNAME[x.slice(1)])} seç</h4><div class="opts" role="group">${optsOf(x).map((q,j)=>`<button type="button" data-pi="${i}" data-o="${j}" class="${j===csel[i]?"on":""}" aria-pressed="${j===csel[i]}">${esc(q.ad)}</button>`).join("")}</div>`).join("");
+}
+const comboChoice=p=>p.parts.map((x,i)=>x[0]==="@"?optsOf(x)[csel[i]].ad:null).filter(Boolean).join(" + ");
+$("dnut").addEventListener("click",e=>{const o=e.target.closest("[data-o]");if(!o)return;csel[+o.dataset.pi]=+o.dataset.o;drawOpts(seq[cur])});
 $("dnut").addEventListener("click",e=>{const b=e.target.closest("[data-b]");if(!b)return;boyI=+b.dataset.b;drawNut(seq[cur])});
 function show(i){
   cur=(i+seq.length)%seq.length;const p=seq[cur];
   $("di").src=p.img;$("di").alt=p.ad;$("dk").textContent=p.c.ad;$("dn").textContent=p.ad;$("dd").textContent=p.d;
-  boyI=-1;drawNut(p);
-  const a=ALG[p.key];
+  const cb=!!p.parts;$("dph").classList.toggle("duo2",cb);$("di2").hidden=!cb;if(cb){$("di2").src=p.imgs[1];$("di2").alt=""}
+  $("dnh").hidden=cb;
+  if(cb){csel=p.parts.map(()=>0);$("doz").innerHTML="";$("dpr").innerHTML=`<s>${esc(TL(p.eski))}</s> ${esc(TL(PR[p.key]))}`;drawOpts(p)}else{boyI=-1;drawNut(p)}
+  const a=cb?null:ALG[p.key];
   $("dalg").innerHTML=a&&a.length?`<h4>Alerjen bilgisi</h4><div class="alg">${a.map(x=>`<span>${esc(x)}</span>`).join("")}</div>`:"";
   $("pv").textContent="‹ "+seq[(cur-1+seq.length)%seq.length].ad;
   $("nx").textContent=seq[(cur+1)%seq.length].ad+" ›";
@@ -458,13 +500,14 @@ if(ORDER){
   document.addEventListener("click",e=>{
     const a=e.target.closest("[data-add]");if(!a)return;
     const p=byK(a.dataset.add);if(!p)return;
+    if(p.parts){open(p.key);toast("İçeceğini seç, sonra sepete ekle");return}
     if(sizes(p)){open(p.key);toast("Boyut seç, sonra sepete ekle");return}
     addItem(p.key,"",1);
   });
   $("dadd").addEventListener("click",e=>{
     const b=e.target.closest("button");if(!b)return;
     if(b.dataset.q){dq=Math.max(1,Math.min(99,dq+ +b.dataset.q));$("dqn").textContent=dq;return}
-    if(b.id==="addb"){const p=seq[cur],sz=sizes(p);addItem(p.key,sz&&sz[boyI]?String(sz[boyI].ad||""):"",dq);close()}
+    if(b.id==="addb"){const p=seq[cur];if(p.parts){addItem(p.key,comboChoice(p),dq);close();return}const sz=sizes(p);addItem(p.key,sz&&sz[boyI]?String(sz[boyI].ad||""):"",dq);close()}
   });
   $("cbar").addEventListener("click",openCart);
   $("cx").addEventListener("click",closeCart);
