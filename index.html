@@ -76,7 +76,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 @media(max-width:760px){.hero{gap:12px;margin-inline:calc(-1*max(4vw,16px));padding:0 max(4vw,16px) 6px;scroll-padding-inline:max(4vw,16px)}.hero .feat{flex:0 0 86%;scroll-snap-align:center;min-height:0}.hnav{display:none}}
 </style>
 <main class="wrap" id="main">
-  <div class="herow" id="herow"><button class="hnav l" id="hl" aria-label="Önceki" hidden>‹</button><section class="hero" id="hero" aria-label="İmza lezzetler"></section><button class="hnav r" id="hr" aria-label="Sonraki">›</button></div>
+  <div class="herow" id="herow"><button class="hnav l" id="hl" aria-label="Önceki" hidden>‹</button><section class="hero" id="hero" aria-label="En çok sevilenler"></section><button class="hnav r" id="hr" aria-label="Sonraki">›</button></div>
   <p class="tagline"><span><b>●</b> Glutensiz</span><span><b>●</b> Vegan</span><span><b>●</b> Düşük kalorili</span><span><b>●</b> Çok lezzetli</span></p>
   <p class="ohint" id="ohint" hidden>Ürünleri <b>+</b> ile sepete ekle, sepetten tek dokunuşla WhatsApp'a gönder.</p>
 
@@ -334,7 +334,7 @@ const $=id=>document.getElementById(id);
 const norm=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ı/g,"i");
 
 $("chips").innerHTML='<button class="chip on" data-c="">Tümü</button>'+CATS.map(c=>`<button class="chip" data-c="${c.id}">${esc(c.ad)}</button>`).join("");
-$("hero").innerHTML=FEAT.map(k=>{const p=P.find(x=>x.key===k);return`<button class="feat" data-k="${p.key}"><img src="${p.img}" alt="${esc(p.ad)}"><div><em>İmza lezzet</em><h2>${esc(p.ad)}</h2><p>${esc(p.d)}</p><span>Detayları gör</span></div></button>`}).join("");
+$("hero").innerHTML=FEAT.map(k=>{const p=P.find(x=>x.key===k);return`<button class="feat" data-k="${p.key}"><img src="${p.img}" alt="${esc(p.ad)}"><div><em>En çok sevilen</em><h2>${esc(p.ad)}</h2><p>${esc(p.d)}</p><span>Detayları gör</span></div></button>`}).join("");
 
 {const h=$("hero");const st=()=>{$("hl").hidden=h.scrollLeft<8;$("hr").hidden=h.scrollLeft+h.clientWidth>=h.scrollWidth-8};
 h.addEventListener("scroll",st,{passive:true});addEventListener("resize",st);setTimeout(st,50);
