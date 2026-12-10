@@ -90,7 +90,8 @@ button{font:inherit;color:inherit;cursor:pointer}
 .card img{width:100%;aspect-ratio:3/4;object-fit:cover;display:block;background:#0b0a0b}
 .card div{padding:12px 14px 14px}
 .card h3{margin:0;font-size:16px;font-weight:700;line-height:1.2}
-.card .pr{display:block;margin-top:8px;font-size:15px;font-weight:800;color:var(--red);white-space:nowrap}
+.card .pr{display:block;margin-top:8px;font-size:15px;font-weight:800;color:var(--red);white-space:nowrap;line-height:1.35}
+.card .pr span{display:block}
 .dpr{margin:6px 0 0;font-size:22px;font-weight:800;color:var(--red)}
 .cl .lp{display:block;font-size:13px;font-weight:700;color:var(--ink);margin-top:2px}
 .ctot{display:flex;justify-content:space-between;align-items:baseline;font-weight:800;font-size:18px;margin:0 0 16px;padding:0 4px}
@@ -275,7 +276,8 @@ const CATS=[
 const PR={"waffle-bowl/fit-waffle":330,"waffle-bowl/kova-waffle":380,"waffle-bowl/tost-waffle":350,"waffle-bowl/tuzlu-waffle":330,"waffle-bowl/fit-bowl":380,"puding/puding":250,"puding/magnolia":270,"special-drinks/elektro-7":250,"special-drinks/cool-lime":{"473 ml":250,"710 ml":280},"special-drinks/citrus-fresh":180,"special-drinks/forest-berry":250,"special-drinks/forest-berry-s":250,"kahve-cikolata/turk-kahvesi":60,"kahve-cikolata/pro-mocha":{"300 ml":220,"473 ml":260},"kahve-cikolata/latta-machiato":300,"kahve-cikolata/mocha-frappe":300,"kahve-cikolata/hot-chocolate":{"300 ml":220,"473 ml":260},"muffinler/tatli-muffin":250,"muffinler/tuzlu-muffin":250,"protein-smoothies/banana-cream":{"473 ml":270,"710 ml":300},"protein-smoothies/caramel-crunch":{"473 ml":270,"710 ml":300},"protein-smoothies/choco-banana":{"473 ml":270,"710 ml":300},"protein-smoothies/choco-chip":{"473 ml":270,"710 ml":300},"protein-smoothies/cookies-ve-cream":{"473 ml":270,"710 ml":300},"protein-smoothies/raspberry-dream":{"473 ml":270,"710 ml":300},"protein-smoothies/vanilla-dream":{"473 ml":270,"710 ml":300},"mega-drinks/no-1":{"473 ml":270,"710 ml":300},"mega-drinks/fresh-mix":{"473 ml":270,"710 ml":300},"mega-drinks/fresh-mix-light":{"473 ml":270,"710 ml":300},"mega-drinks/glow-mix":{"473 ml":270,"710 ml":300},"ice-tea/seftalili-cay":150,"ice-tea/ahududulu-cay":150,"ice-tea/limonlu-cay":150,"ice-tea/mango-ve-dragon-fruit-cay":150,"ice-tea/klasik-cay":150,"hot-tea/seftalili-cay":150,"hot-tea/ahududulu-cay":150,"hot-tea/limonlu-cay":150,"hot-tea/mango-ve-ejder-meyveli-cay":150,"hot-tea/klasik-cay":150};
 const TL=n=>n.toLocaleString("tr-TR")+" TL";
 const priceOf=(k,sz)=>{const v=PR[k];if(v==null)return null;if(typeof v==="number")return v;if(sz&&v[sz]!=null)return v[sz];const a=Object.values(v);return a.length===1?a[0]:null};
-const priceLabel=k=>{const v=PR[k];if(v==null)return"";if(typeof v==="number")return TL(v);const a=Object.values(v).sort((x,y)=>x-y);return a[0]===a[a.length-1]?TL(a[0]):a.join(" / ")+" TL"};
+const priceLines=k=>{const v=PR[k];if(v==null)return[];if(typeof v==="number")return[TL(v)];const e=Object.entries(v).sort((x,y)=>(parseFloat(x[0])||0)-(parseFloat(y[0])||0));return e.length===1?[TL(e[0][1])]:e.map(([z,p])=>z+" "+TL(p))};
+const priceLabel=k=>priceLines(k).join(" - ");
 const NUT={
  "protein-smoothies/cookies-ve-cream":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":249,"pro":20.5,"karb":22.5,"yag":7.3,"lif":5.8},{"ad":"710 ml","kcal":318,"pro":28.8,"karb":26.7,"yag":9.1,"lif":6.2}]},
  "protein-smoothies/choco-chip":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":156,"pro":18.7,"karb":9.9,"yag":3.6,"lif":5},{"ad":"710 ml","kcal":281,"pro":27.4,"karb":25.7,"lif":5.9}]},
@@ -355,7 +357,7 @@ function render(q){
     const its=P.filter(p=>p.c===c&&(!nq||norm(p.ad+" "+p.d+" "+c.ad).includes(nq)));
     if(!its.length)return;
     list.push(...its);
-    html+=`<section class="cat" id="c-${c.id}"><h2>${esc(c.ad)}<small>${its.length} ürün</small></h2><div class="grid">${its.map(p=>{const card=`<button class="card" data-k="${p.key}"><img src="${p.img}" alt="" loading="lazy"><div><h3>${esc(p.ad)}</h3><p>${esc(p.d)}</p>${PR[p.key]!=null?`<b class="pr">${esc(priceLabel(p.key))}</b>`:""}</div></button>`;return ORDER?`<div class="cw">${card}<button class="add" data-add="${p.key}" aria-label="${esc(p.ad)} sepete ekle">+</button></div>`:card}).join("")}</div></section>`;
+    html+=`<section class="cat" id="c-${c.id}"><h2>${esc(c.ad)}<small>${its.length} ürün</small></h2><div class="grid">${its.map(p=>{const card=`<button class="card" data-k="${p.key}"><img src="${p.img}" alt="" loading="lazy"><div><h3>${esc(p.ad)}</h3><p>${esc(p.d)}</p>${PR[p.key]!=null?`<b class="pr">${priceLines(p.key).map(x=>`<span>${esc(x)}</span>`).join("")}</b>`:""}</div></button>`;return ORDER?`<div class="cw">${card}<button class="add" data-add="${p.key}" aria-label="${esc(p.ad)} sepete ekle">+</button></div>`:card}).join("")}</div></section>`;
   });
   $("cats").innerHTML=html||`<p class="empty">“${esc(q)}” için ürün bulunamadı.</p>`;
 }
