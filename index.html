@@ -278,6 +278,8 @@ const TL=n=>n.toLocaleString("tr-TR")+" TL";
 const priceOf=(k,sz)=>{const v=PR[k];if(v==null)return null;if(typeof v==="number")return v;if(sz&&v[sz]!=null)return v[sz];const a=Object.values(v);return a.length===1?a[0]:null};
 const priceLines=k=>{const v=PR[k];if(v==null)return[];if(typeof v==="number")return[TL(v)];const e=Object.entries(v).sort((x,y)=>(parseFloat(x[0])||0)-(parseFloat(y[0])||0));return e.length===1?[TL(e[0][1])]:e.map(([z,p])=>z+" "+TL(p))};
 const priceLabel=k=>priceLines(k).join(" - ");
+/* Kartta yalnızca en büyük boyun fiyatı, boy adı yazmadan; diğer boylar ürün detayında */
+const cardPrice=k=>{const v=PR[k];if(v==null)return"";return TL(typeof v==="number"?v:Math.max(...Object.values(v)))};
 const NUT={
  "protein-smoothies/cookies-ve-cream":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":249,"pro":20.5,"karb":22.5,"yag":7.3,"lif":5.8},{"ad":"710 ml","kcal":318,"pro":28.8,"karb":26.7,"yag":9.1,"lif":6.2}]},
  "protein-smoothies/choco-chip":{"ozellik":["Vegan","Vejetaryen","Glutensiz"],"boy":[{"ad":"473 ml","kcal":156,"pro":18.7,"karb":9.9,"yag":3.6,"lif":5},{"ad":"710 ml","kcal":281,"pro":27.4,"karb":25.7,"lif":5.9}]},
@@ -357,7 +359,7 @@ function render(q){
     const its=P.filter(p=>p.c===c&&(!nq||norm(p.ad+" "+p.d+" "+c.ad).includes(nq)));
     if(!its.length)return;
     list.push(...its);
-    html+=`<section class="cat" id="c-${c.id}"><h2>${esc(c.ad)}<small>${its.length} ürün</small></h2><div class="grid">${its.map(p=>{const card=`<button class="card" data-k="${p.key}"><img src="${p.img}" alt="" loading="lazy"><div><h3>${esc(p.ad)}</h3><p>${esc(p.d)}</p>${PR[p.key]!=null?`<b class="pr">${priceLines(p.key).map(x=>`<span>${esc(x)}</span>`).join("")}</b>`:""}</div></button>`;return ORDER?`<div class="cw">${card}<button class="add" data-add="${p.key}" aria-label="${esc(p.ad)} sepete ekle">+</button></div>`:card}).join("")}</div></section>`;
+    html+=`<section class="cat" id="c-${c.id}"><h2>${esc(c.ad)}<small>${its.length} ürün</small></h2><div class="grid">${its.map(p=>{const card=`<button class="card" data-k="${p.key}"><img src="${p.img}" alt="" loading="lazy"><div><h3>${esc(p.ad)}</h3><p>${esc(p.d)}</p>${PR[p.key]!=null?`<b class="pr">${esc(cardPrice(p.key))}</b>`:""}</div></button>`;return ORDER?`<div class="cw">${card}<button class="add" data-add="${p.key}" aria-label="${esc(p.ad)} sepete ekle">+</button></div>`:card}).join("")}</div></section>`;
   });
   $("cats").innerHTML=html||`<p class="empty">“${esc(q)}” için ürün bulunamadı.</p>`;
 }
