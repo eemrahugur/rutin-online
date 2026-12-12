@@ -350,7 +350,7 @@ const ALG={};
 
 /* Sipariş modu yalnızca web sitesinden gelen bağlantıda (?siparis) açılır; tablet menüsünde görünmez */
 const ORDER=/[?&]siparis(=|&|$)/.test(location.search)||location.hash==="#siparis";
-const WA="905342001001";
+const WA="905336543914";
 const P=[];CATS.forEach(c=>{if(!c.combo)c.items.forEach(([id,ad,d])=>P.push({key:c.id+"/"+id,c,ad,d,img:"img/"+c.img+"--"+id+".webp"}))});
 /* Avantajlı menüler: sabit ürün ya da "@kategori" (müşteri çeşidi seçer) */
 const REP={"mega-drinks":"mega-drinks/fresh-mix","hot-tea":"hot-tea/klasik-cay","ice-tea":"ice-tea/klasik-cay","protein-smoothies":"protein-smoothies/choco-banana"};
