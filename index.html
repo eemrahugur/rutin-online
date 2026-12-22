@@ -205,8 +205,8 @@ html{scroll-padding-top:84px;scroll-behavior:smooth}
 @media(max-width:420px){.tabs button{padding:0 12px;font-size:14px}}
 .evs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:26px}
 .evc{background:#fff;border:2px solid var(--ink);border-radius:24px;overflow:hidden;display:flex;flex-direction:column;box-shadow:5px 5px 0 var(--ink)}
-.evc .ph{position:relative;aspect-ratio:4/3;background:var(--sun2);border:0;padding:0;cursor:pointer;display:block;width:100%}
-.evc .ph img{width:100%;height:100%;object-fit:cover;display:block}
+.evc .ph{position:relative;aspect-ratio:1/1;background:#1d1a1a;border:0;padding:0;cursor:pointer;display:block;width:100%}
+.evc .ph img{width:100%;height:100%;object-fit:contain;display:block}
 .evc .ph .n{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.65);color:#fff;font-weight:700;font-size:13px;padding:4px 10px;border-radius:999px}
 .evc .dt{position:absolute;left:12px;top:12px;background:#fff;border:2px solid var(--ink);border-radius:14px;text-align:center;padding:4px 10px;line-height:1.1}
 .evc .dt b{display:block;font-size:22px;font-weight:900;color:var(--red)}.evc .dt small{font-weight:800;font-size:12px;text-transform:uppercase}
@@ -317,7 +317,9 @@ footer nav a{text-decoration:none;padding:10px 0}footer small{opacity:.85;width:
 /* ===== ETKİNLİKLER =====
    Yeni etkinlik eklemek için bu listeye bir satır ekle.
    tur: "gelecek" ya da "gecmis" · tarih: "YYYY-AA-GG" · fotolar: etkinlik/ klasöründeki dosyalar */
-const EVENTS = [];
+const EVENTS = [
+  {tarih:"2026-12-29", saat:"29 Aralık 2026 · Saat 19:00", baslik:"Taşlı Tuval Atölyesi", aciklama:"Renkli taşlarla ışıltılı tablolar hazırladığımız yaratıcı bir atölye. Katılım 800 TL; waffle + bitki çayı ikramımızdır. Kontenjan 15 kişi ile sınırlıdır.", fotolar:["etkinlik/tasli-tuval-atolyesi.webp"]},
+];
 
 const WA = '905336543914';
 const waLink = t => 'https://wa.me/' + WA + '?text=' + encodeURIComponent(t);
@@ -345,7 +347,7 @@ function draw() {
     const ph = f.length ? `<img src="${esc(f[0])}" alt="${esc(e.baslik)}" loading="lazy">` : '';
     return `<article class="evc"><button class="ph" data-ev="${i}" ${f.length ? '' : 'disabled'} aria-label="${esc(e.baslik)} fotoğrafları">${ph}<span class="dt"><b>${d.getDate()}</b><small>${AY[d.getMonth()]}</small></span>${f.length > 1 ? `<span class="n">${f.length} fotoğraf</span>` : ''}</button>
       <div class="bd">${e.saat ? `<span class="meta">${esc(e.saat)}</span>` : ''}<h3>${esc(e.baslik)}</h3>${e.aciklama ? `<p>${esc(e.aciklama)}</p>` : ''}
-      ${!isPast(e) ? `<a class="btn b-wa" href="${waLink('Merhaba MixLab, ' + e.baslik + ' etkinliğine katılmak istiyorum.')}" target="_blank" rel="noopener">Katılmak istiyorum</a>` : ''}</div></article>`;
+      <a class="btn b-wa" href="${waLink('Merhaba, ' + e.baslik + ' etkinliği için detaylı bilgi alabilir miyim?')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>Detaylı bilgi al</a></div></article>`;
   }).join('');
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
