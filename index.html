@@ -284,6 +284,10 @@ body{background:#fff}
 .cl .qty{background:#fff;border:2px solid var(--ink)}
 footer{color:var(--ink);font-weight:700}
 #di2[hidden]{display:none!important}
+/* Kategoriler tek ekranda: kaydırma yok, satıra sığmayan alta geçer */
+.chips{flex-wrap:wrap;overflow:visible;gap:8px;padding-bottom:12px}
+@media(max-width:700px){.chips{gap:6px;padding-top:2px;padding-bottom:10px}.chip{height:34px;padding:0 11px;font-size:12.5px;border-width:1.5px}.chip.on{box-shadow:2px 2px 0 var(--ink)}}
+@media(max-width:700px){html{scroll-padding-top:200px}}
 @media(max-width:700px){.sheet{border-bottom:0}.sheet .ph{border-right:0;border-bottom:3px solid var(--ink)}}
 @media(max-width:420px){.grid{gap:12px}.card{box-shadow:3px 3px 0 var(--ink)}}
 </style>
