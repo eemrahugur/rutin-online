@@ -215,6 +215,7 @@ img{-webkit-user-drag:none;user-select:none;-webkit-user-select:none;-webkit-tou
 .evc .bd{padding:18px 20px 20px;display:grid;gap:8px;flex:1}
 .evc h3{font-size:20px;font-weight:900}.evc p{margin:0;color:var(--mute);font-size:15px}
 .evc .meta{font-size:14px;font-weight:700;color:var(--sage)}
+.evc .btn+.btn{margin-top:0}
 .evc .btn{margin-top:auto;justify-content:center;min-height:46px;box-shadow:3px 3px 0 var(--ink)}
 .empty{grid-column:1/-1;text-align:center;background:var(--cream);border:2px dashed #d9cdb6;border-radius:28px;padding:44px 20px}
 .empty svg{width:120px;height:120px}
@@ -320,6 +321,7 @@ footer nav a{text-decoration:none;padding:10px 0}footer small{opacity:.85;width:
    Yeni etkinlik eklemek için bu listeye bir satır ekle.
    tur: "gelecek" ya da "gecmis" · tarih: "YYYY-AA-GG" · fotolar: etkinlik/ klasöründeki dosyalar */
 const EVENTS = [
+  {tarih:"2026-12-31", saat:"Son katılım: 31 Aralık 2026", baslik:"Yılbaşı Çekilişi", aciklama:"Kazanan 1 kişiye Kova Waffle hediye! Katılmak için Instagram sayfamızı takip et, çekiliş gönderisini beğen ve 2 arkadaşını etiketle.", fotolar:["etkinlik/yilbasi-cekilisi.webp"], link:{ad:"Instagram'da katıl", url:"https://instagram.com/mixlabbolu"}},
   {tarih:"2027-01-16", saat:"16 Ocak 2027 Cumartesi · 19.30 – 21.30", baslik:"Nefes Farkındalığı", aciklama:"Nefes Eğitim Uzmanı Saliha Ertan ile yaşamsal nefes teknikleri. Nefesin gücünü keşfet; daha sakin, daha enerjik ve daha dengeli hisset. Kontenjan 15 kişi ile sınırlıdır.", fotolar:["etkinlik/nefes-farkindaligi.webp"]},
   {tur:"gecmis", tarih:"2026-12-15", saat:"15 Aralık 2026 Salı · 18.30", baslik:"Yılbaşı Atölyesi", aciklama:"Yılbaşı temalı ev boyama atölyesi. Yeni yıla kendi renklerimizle dokunduk; sıcak çikolata eşliğinde keyifli bir akşamdı.", fotolar:["etkinlik/yilbasi-atolyesi-afis.webp"], galeri:[1,2,3,4,5,6,7].map(n=>"etkinlik/yilbasi-atolyesi-"+n+".webp")},
   {tarih:"2026-12-29", saat:"29 Aralık 2026 · Saat 19:00", baslik:"Taşlı Tuval Atölyesi", aciklama:"Renkli taşlarla ışıltılı tablolar hazırladığımız yaratıcı bir atölye. Katılım 800 TL; waffle + bitki çayı ikramımızdır. Kontenjan 15 kişi ile sınırlıdır.", fotolar:["etkinlik/tasli-tuval-atolyesi.webp"]},
@@ -351,7 +353,8 @@ function draw() {
     const ph = f.length ? `<img src="${esc(f[0])}" alt="${esc(e.baslik)}" loading="lazy">` : '';
     return `<article class="evc"><button class="ph" data-ev="${i}" ${f.length ? '' : 'disabled'} aria-label="${esc(e.baslik)} fotoğrafları">${ph}<span class="dt"><b>${d.getDate()}</b><small>${AY[d.getMonth()]}</small></span>${f.length > 1 ? `<span class="n">${f.length} fotoğraf</span>` : ''}</button>
       <div class="bd">${e.saat ? `<span class="meta">${esc(e.saat)}</span>` : ''}<h3>${esc(e.baslik)}</h3>${e.aciklama ? `<p>${esc(e.aciklama)}</p>` : ''}
-      ${isPast(e) ? ((e.galeri||[]).length ? `<button type="button" class="btn b-sun" data-gal="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotoğraflar için tıklayın</button>` : '') : `<a class="btn b-wa" href="${waLink('Merhaba, ' + e.baslik + ' etkinliği için detaylı bilgi alabilir miyim?')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>Detaylı bilgi al</a>`}</div></article>`;
+      ${isPast(e) ? ((e.galeri||[]).length ? `<button type="button" class="btn b-sun" data-gal="${i}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-8 8"/></svg>Fotoğraflar için tıklayın</button>` : '') : `<a class="btn b-wa" href="${waLink('Merhaba, ' + e.baslik + ' etkinliği için detaylı bilgi alabilir miyim?')}" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#i-wa"/></svg>Detaylı bilgi al</a>`}
+      ${e.link && !isPast(e) ? `<a class="btn b-white" href="${esc(e.link.url)}" target="_blank" rel="noopener">${esc(e.link.ad)}</a>` : ''}</div></article>`;
   }).join('');
 }
 document.querySelectorAll('.tabs button').forEach(b => b.addEventListener('click', () => {
