@@ -225,6 +225,68 @@ body.order footer{padding-bottom:110px}
 <button class="cbar" id="cbar" type="button"><i id="cn">0</i>Sepeti gör · <span id="cbt">Sipariş ver</span></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<style>
+/* ===== Web sitesiyle aynı görünüm: beyaz zemin, çıkartma (sticker) stili, neşeli renkler ===== */
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#fff;--bg2:#fff;--ink:#1d1a1a;--mut:#5b5550;--line:#EFE7DA;--tile:#FFF9F0;--sagel:#E6F2DD;--sun:#FFC83D;--sun2:#FFF4D2;--red2:#FFE4E6}
+body{background:#fff}
+.top{background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:2px solid var(--line)}
+.logo img{border-radius:10px}
+.srch input{border:2px solid var(--ink);background:var(--tile);font-weight:600}
+.chip{border:2px solid var(--ink);font-weight:800;background:#fff;transition:transform .15s}
+.chip:hover{transform:translateY(-2px)}
+.chip.on{background:var(--red);color:#fff;box-shadow:3px 3px 0 var(--ink)}
+.feat{border:3px solid var(--ink);border-radius:26px;box-shadow:6px 6px 0 var(--ink);background:var(--red2)}
+.hero .feat:nth-child(2n){background:var(--sagel)}.hero .feat:nth-child(3n){background:var(--sun2)}
+.feat em{background:var(--sun);color:var(--ink);border:2px solid var(--ink);border-radius:999px;font-weight:800;transform:rotate(-3deg)}
+.feat h2{font-weight:900}
+.feat span{border-bottom:3px solid var(--red);font-weight:800}
+.hnav{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.hero{padding:0 8px 12px 0}
+.tagline{gap:8px}
+.tagline span{background:var(--sagel);color:#3f5a32;padding:6px 14px;border-radius:999px;font-weight:700}
+.tagline span:nth-child(2){background:var(--red2);color:#9b2731}.tagline span:nth-child(3){background:var(--sun2);color:#7a5a00}.tagline span:nth-child(4){background:#ECE8FF;color:#4b3fa0}
+.tagline b{display:none}
+.ohint{background:var(--sun2);border:2px solid var(--ink);border-radius:16px}
+.cat h2{font-weight:900;letter-spacing:-.02em}
+.cat h2::before{content:"";width:14px;height:14px;border-radius:50%;background:var(--red);flex:none;align-self:center;box-shadow:3px 3px 0 var(--sun)}
+.cat:nth-child(3n+2) h2::before{background:var(--sage)}.cat:nth-child(3n) h2::before{background:#E0A800;box-shadow:3px 3px 0 var(--red2)}
+.cat h2 small{background:var(--tile);border-radius:999px;padding:2px 10px}
+.grid{gap:16px;padding:0 6px 6px 0}
+.card{background:#fff;border:2px solid var(--ink);border-radius:20px;box-shadow:4px 4px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translate(-2px,-2px) rotate(-.6deg);box-shadow:6px 6px 0 var(--ink)}
+.card:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.card img,.duo{border-bottom:2px solid var(--ink)}
+.card .duo img{border:0}
+.card h3{font-weight:800}
+.card .pr{display:inline-block;background:var(--red2);color:var(--red);padding:3px 10px;border-radius:999px}
+.duo::after{border:2px solid var(--ink)}
+.add{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.sheet{background:#fff;border:3px solid var(--ink)}
+.sheet .ph{border-right:3px solid var(--ink)}
+.x{background:#fff;color:var(--ink);border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
+.info h2{font-weight:900}
+.nut div{border:2px solid var(--line)}
+.nut .kc{border-color:var(--ink)}
+.oz span{background:var(--sagel)}
+.boy{background:var(--tile);border:2px solid var(--ink)}
+.boy button.on{background:var(--red);color:#fff}
+.alg span{background:var(--red2)}
+.pn button{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);background:#fff;font-weight:700}
+.opts button{border:2px solid var(--line);background:#fff;font-weight:700}
+.opts button.on{background:var(--red);color:#fff;border-color:var(--ink);box-shadow:2px 2px 0 var(--ink)}
+.dpr s{color:var(--mut)}
+.addrow .qty{border:2px solid var(--ink);background:#fff}
+.addbtn{border:2px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:800}
+.cbar{border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#25D366}
+.wa{border:2.5px solid var(--ink);box-shadow:4px 4px 0 var(--ink);background:#25D366}
+.sheet.cart .ph{border:0}
+.cl li{border:2px solid var(--line);background:var(--tile)}
+.cl .qty{background:#fff;border:2px solid var(--ink)}
+footer{color:var(--ink);font-weight:700}
+#di2[hidden]{display:none!important}
+@media(max-width:700px){.sheet{border-bottom:0}.sheet .ph{border-right:0;border-bottom:3px solid var(--ink)}}
+@media(max-width:420px){.grid{gap:12px}.card{box-shadow:3px 3px 0 var(--ink)}}
+</style>
 <script>
 {
 /* ---- MENÜ VERİSİ ----
