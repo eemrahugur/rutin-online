@@ -390,6 +390,45 @@ tr.addEventListener('scroll', () => { idx = Math.round(tr.scrollLeft / tr.client
 document.addEventListener('keydown', e => { if (!lb.classList.contains('on')) return; if (e.key === 'Escape') closeLb(); if (e.key === 'ArrowLeft') go(idx - 1); if (e.key === 'ArrowRight') go(idx + 1); });
 
 draw();
+/* ===== Ziyaret istatistiği (anonim; IP ya da kişisel bilgi yok) ===== */
+(() => {
+  let off = false;
+  try {
+    const q = location.search;
+    if (/[?&]bensayma\b/.test(q)) localStorage.setItem('mx-ben', '1');
+    if (/[?&]bensay\b/.test(q)) localStorage.removeItem('mx-ben');
+    off = localStorage.getItem('mx-ben') === '1';
+  } catch (e) {}
+  if (off || navigator.webdriver) return;
+  const send = o => { try { const b = JSON.stringify(o); if (!(navigator.sendBeacon && navigator.sendBeacon('/s', new Blob([b], {type:'text/plain'})))) fetch('/s', {method:'POST', body:b, keepalive:true}); } catch (e) {} };
+  let sid; try { sid = sessionStorage.getItem('mx-sid'); } catch (e) {}
+  const fresh = !sid;
+  if (!sid) { sid = Math.random().toString(36).slice(2, 10) + Date.now().toString(36); try { sessionStorage.setItem('mx-sid', sid); } catch (e) {} }
+  let rh = ''; try { rh = document.referrer ? new URL(document.referrer).hostname : ''; } catch (e) {}
+  if (/mixlabbolu\.com$/.test(rh)) rh = '';
+  const w = Math.min(screen.width, screen.height), coarse = matchMedia('(pointer:coarse)').matches;
+  const dev = coarse ? (w >= 700 ? 'Tablet' : 'Telefon') : 'Bilgisayar';
+  if (fresh) send({k:'v', s:sid, r:rh, m:dev});
+  let act = 0, since = document.visibilityState === 'visible' ? Date.now() : 0;
+  try { act = +sessionStorage.getItem('mx-act') || 0; } catch (e) {}
+  const flush = () => { if (since) { act += (Date.now() - since) / 1000; since = 0; } try { sessionStorage.setItem('mx-act', act); } catch (e) {} send({k:'d', s:sid, t:act}); };
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flush(); else since = Date.now(); });
+  addEventListener('pagehide', flush);
+  document.addEventListener('click', e => {
+    const el = e.target.closest('a,button'); if (!el) return;
+    const h = el.getAttribute('href') || '';
+    let l = '';
+    if (el.matches('.evc .btn.b-wa')) l = 'Etkinlik bilgi: ' + (el.closest('.evc').querySelector('h3') || {}).textContent;
+    else if (el.dataset.gal != null) l = 'Fotoğraflar: ' + (el.closest('.evc').querySelector('h3') || {}).textContent;
+    else if (el.dataset.ev != null) l = 'Etkinlik afişi: ' + (el.closest('.evc').querySelector('h3') || {}).textContent;
+    else if (h.indexOf('wa.me') > -1) l = 'WhatsApp sipariş' + (el.classList.contains('fab') ? ' (yuvarlak buton)' : el.closest('.top') ? ' (üst menü)' : el.closest('.hero') ? ' (giriş)' : el.closest('#siparis') ? ' (sipariş bölümü)' : '');
+    else if (h.indexOf('menu.sahanedegisim') > -1) l = 'Menü';
+    else if (h.indexOf('instagram') > -1) l = el.closest('.evc') ? 'Instagram (çekiliş)' : 'Instagram';
+    else if (h.indexOf('google.com/maps') > -1) l = /yorum/i.test(el.textContent) ? 'Google yorumları' : el.classList.contains('map') ? 'Harita' : 'Yol tarifi';
+    else if (el.closest('.tabs')) l = 'Sekme: ' + el.textContent.trim();
+    if (l) send({k:'c', s:sid, l:l});
+  }, true);
+})();
 /* Görsel koruma: sağ tık / uzun basma menüsü ve sürükleme engellenir */
 const noSave = e => { if (e.target.closest('img, .ph, .map, .lb figure')) e.preventDefault(); };
 document.addEventListener('contextmenu', noSave);
