@@ -306,10 +306,8 @@ const CATS=[
   ["kova-waffle-mega","Kova Waffle + Mega Drink",["waffle-bowl/kova-waffle","@mega-drinks"],680,650],
   ["fit-waffle-mega","Fit Waffle + Mega Drink",["waffle-bowl/fit-waffle","@mega-drinks"],630,600],
   ["smoothie-mega","Protein Smoothie + Mega Drink",["@protein-smoothies","@mega-drinks"],600,570],
-  ["tost-waffle-mega","Tost Waffle + Mega Drink",["waffle-bowl/tost-waffle","@mega-drinks"],650,620],
   ["tuzlu-waffle-mega","Tuzlu Waffle + Mega Drink",["waffle-bowl/tuzlu-waffle","@mega-drinks"],630,600],
   ["tuzlu-muffin-mega","Tuzlu Muffin + Mega Drink",["muffinler/tuzlu-muffin","@mega-drinks"],550,520],
-  ["tost-waffle-hot","Tost Waffle + Hot Tea",["waffle-bowl/tost-waffle","@hot-tea"],500,470],
   ["tuzlu-waffle-hot","Tuzlu Waffle + Hot Tea",["waffle-bowl/tuzlu-waffle","@hot-tea"],480,450],
   ["tuzlu-muffin-hot","Tuzlu Muffin + Hot Tea",["muffinler/tuzlu-muffin","@hot-tea"],400,370],
   ["puding-hot","Puding + Hot Tea",["puding/puding","@hot-tea"],400,370],
@@ -317,7 +315,6 @@ const CATS=[
  {id:"waffle-bowl",ad:"Waffle & Bowl",img:"waffle-ve-bowl",items:[
   ["fit-waffle","Fit Waffle","Çıtır fit waffle; çilek, muz, çikolata sos ve beyaz sosla."],
   ["kova-waffle","Kova Waffle","Kovada waffle parçaları; çilek, muz, çikolata, beyaz sos ve kurabiye kırıntısı."],
-  ["tost-waffle","Tost Waffle","İki çıtır waffle arasında eriyen kaşar ve hindi füme; cherry domates ve iki sosla."],
   ["tuzlu-waffle","Tuzlu Waffle","Cherry domates, peynir ve özel soslarla tuzlu fit waffle."],
   ["fit-bowl","Protein Bowl","Yulaf, chia, çilek ve çikolata katmanlarıyla doyurucu bir kase."]]},
  {id:"protein-smoothies",ad:"Protein Smoothies",img:"protein-smoothies",items:[
@@ -343,7 +340,6 @@ const CATS=[
   ["forest-berry","Forest Berry","Orman meyveli, soğuk ve ferahlatıcı."],
   ["forest-berry-s","Forest Berry Sıcak","Orman meyvelerinin sıcak hâli; içinizi ısıtır."]]},
  {id:"kahve-cikolata",ad:"Kahve & Çikolata",img:"kahve-ve-cikolata",items:[
-  ["turk-kahvesi","Türk Kahvesi","Bol köpüklü, geleneksel Türk kahvesi."],
   ["pro-mocha","Pro-Mocha","Proteinli sıcak mocha; kahve ve çikolatanın güçlü uyumu."],
   ["latta-machiato","Latte Macchiato","Sütlü, yumuşak içimli katmanlı kahve."],
   ["mocha-frappe","Mocha Frappe","Buz gibi kahve, çikolata sosla."],
@@ -434,7 +430,7 @@ CATS.forEach(c=>{if(c.combo)c.items.forEach(([id,ad,parts,eski,fiyat])=>{
   const key=c.id+"/"+id;PR[key]=fiyat;
   P.push({key,c,ad,d:d2,img:imgs[0],imgs,parts,eski});
 })});
-const FEAT=["waffle-bowl/fit-waffle","waffle-bowl/kova-waffle","waffle-bowl/tost-waffle","waffle-bowl/tuzlu-waffle","waffle-bowl/fit-bowl"];
+const FEAT=["waffle-bowl/fit-waffle","waffle-bowl/kova-waffle","waffle-bowl/tuzlu-waffle","waffle-bowl/fit-bowl"];
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const $=id=>document.getElementById(id);
 const norm=s=>s.toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/ı/g,"i");
