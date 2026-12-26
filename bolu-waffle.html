@@ -170,6 +170,7 @@ footer nav a{text-decoration:none;padding:10px 0}footer small{opacity:.85;width:
   const w = Math.min(screen.width, screen.height), coarse = matchMedia('(pointer:coarse)').matches;
   const dev = coarse ? (w >= 700 ? 'Tablet' : 'Telefon') : 'Bilgisayar';
   if (fresh) send({k:'v', s:sid, r:rh, m:dev});
+  send({k:'p', s:sid, p:location.pathname});
   let act = 0, since = document.visibilityState === 'visible' ? Date.now() : 0;
   try { act = +sessionStorage.getItem('mx-act') || 0; } catch (e) {}
   const flush = () => { if (since) { act += (Date.now() - since) / 1000; since = 0; } try { sessionStorage.setItem('mx-act', act); } catch (e) {} send({k:'d', s:sid, t:act}); };
